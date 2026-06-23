@@ -1,0 +1,24 @@
+{% extends 'xapp/base.html' %}
+{% block title %}Test Data Loaded — InvenTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Synthetic Data Loaded ✓</h1>
+        <p class="page-subtitle">Test data successfully added to the database</p>
+    </div>
+</div>
+<div class="card" style="max-width:400px;">
+    <div class="detail-row">
+        <span class="detail-label">Goods In Records</span>
+        <span class="detail-value" style="color:var(--success); font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:700;">{{ goods_in_created }}</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Goods Out Records</span>
+        <span class="detail-value" style="color:var(--danger); font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:700;">{{ goods_out_created }}</span>
+    </div>
+</div>
+<div style="margin-top:1.5rem; display:flex; gap:0.75rem;">
+    <a href="{% url 'xapp:stock_report' %}" class="btn btn-primary">View Stock Report</a>
+    <a href="{% url 'xapp:item_list' %}" class="btn btn-secondary">Go to Items</a>
+</div>
+{% endblock %}

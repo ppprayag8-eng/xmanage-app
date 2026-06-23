@@ -1,0 +1,118 @@
+{% extends 'xapp/base.html' %}
+
+{% block title %}Stock Report — InvenTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Stock Report</h1>
+        <p class="page-subtitle">Live stock levels across all items</p>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+{% with total_items=report|length %}
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Items</div>
+        <div class="stat-value accent">{{ total_items }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">In Stock</div>
+        <div class="stat-value positive">
+            {% with count=0 %}
+                {% for row in report %}{% if row.current_stock > 0 %}{% with count=count|add:1 %}{% endwith %}{% endif %}{% endfor %}
+                {{ report|length }}
+            {% endwith %}
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Units In</div>
+        <div class="stat-value">
+            {% with total=0 %}
+                {% for row in report %}{% endfor %}
+                —
+            {% endwith %}
+        </div>
+    </div>
+</div>
+{% endwith %}
+
+{% if report %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Total In</th>
+                <th>Total Out</th>
+                <th>Current Stock</th>
+                <th>Stock Level</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in report %}
+            <tr>
+                <td>
+                    <a href="{% url 'xapp:item_detail' row.item.pk %}" style="color: var(--text); text-decoration: none; font-weight: 500;">
+                        {{ row.item.item_name }}
+                    </a>
+                    <div style="font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem;">{{ row.item.description }}</div>
+                </td>
+                <td style="color: var(--success);">+{{ row.total_in }}</td>
+                <td style="color: var(--danger);">-{{ row.total_out }}</td>
+                <td>
+                    <span style="font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+                        color: {% if row.current_stock <= 0 %}var(--danger){% elif row.current_stock <= 10 %}var(--warning){% else %}var(--success){% endif %};">
+                        {{ row.current_stock }}
+                    </span>
+                </td>
+                <td style="min-width: 160px;">
+                    {% if row.total_in > 0 %}
+                        {% with pct=row.current_stock|floatformat:0 %}
+                        <div class="stock-bar-wrap">
+                            <div class="stock-bar">
+                                <div class="stock-bar-fill {% if row.current_stock <= 0 %}low{% elif row.current_stock <= 10 %}mid{% endif %}"
+                                     style="width: {% widthratio row.current_stock row.total_in 100 %}%">
+                                </div>
+                            </div>
+                            <span style="font-size: 0.72rem; color: var(--muted); width: 35px; text-align:right;">
+                                {% widthratio row.current_stock row.total_in 100 %}%
+                            </span>
+                        </div>
+                        {% endwith %}
+                    {% else %}
+                        <span style="color: var(--muted); font-size: 0.75rem;">No stock in</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-wrap">
+    <div class="empty-state">
+        <div class="icon">📊</div>
+        <p>No stock data available. Add items and record goods in/out to see the report.</p>
+        <a href="{% url 'xapp:item_create' %}" class="btn btn-primary">+ Add Items</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Legend -->
+<div style="display: flex; gap: 1.5rem; margin-top: 1.25rem; font-size: 0.72rem; color: var(--muted);">
+    <span style="display:flex; align-items:center; gap:0.4rem;">
+        <span style="width:8px; height:8px; border-radius:50%; background:var(--success); display:inline-block;"></span>
+        Good stock
+    </span>
+    <span style="display:flex; align-items:center; gap:0.4rem;">
+        <span style="width:8px; height:8px; border-radius:50%; background:var(--warning); display:inline-block;"></span>
+        Low (≤10)
+    </span>
+    <span style="display:flex; align-items:center; gap:0.4rem;">
+        <span style="width:8px; height:8px; border-radius:50%; background:var(--danger); display:inline-block;"></span>
+        Out of stock
+    </span>
+</div>
+{% endblock %}

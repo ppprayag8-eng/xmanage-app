@@ -1,0 +1,66 @@
+{% extends 'xapp/base.html' %}
+
+{% block title %}Goods Out — InvenTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Goods Out</h1>
+        <p class="page-subtitle">{{ goods_out.count }} record{{ goods_out.count|pluralize }} total</p>
+    </div>
+    <a href="{% url 'xapp:goods_out_create' %}" class="btn btn-primary">+ Add Record</a>
+</div>
+
+{% if goods_out %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Stock After</th>
+                <th>Date Removed</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in goods_out %}
+            <tr>
+                <td style="color: var(--muted);">{{ record.g_id }}</td>
+                <td style="font-weight: 500;">{{ record.item.item_name }}</td>
+                <td>
+                    <span style="color: var(--danger); font-weight: 500;">-{{ record.quantity }}</span>
+                </td>
+                <td>
+                    {% if record.stockreport is not None %}
+                        <span style="color: {% if record.stockreport <= 0 %}var(--danger){% elif record.stockreport <= 10 %}var(--warning){% else %}var(--success){% endif %}; font-weight: 500;">
+                            {{ record.stockreport }}
+                        </span>
+                    {% else %}
+                        <span style="color: var(--muted);">—</span>
+                    {% endif %}
+                </td>
+                <td style="color: var(--muted);">{{ record.date_removed|date:"d M Y, H:i" }}</td>
+                <td>
+                    <div class="td-actions">
+                        <a href="{% url 'xapp:goods_out_detail' record.pk %}" class="btn btn-sm btn-secondary">View</a>
+                        <a href="{% url 'xapp:goods_out_update' record.pk %}" class="btn btn-sm btn-info">Edit</a>
+                        <button class="btn btn-sm btn-danger" onclick="confirmDelete('{% url 'xapp:goods_out_delete' record.pk %}')">Delete</button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-wrap">
+    <div class="empty-state">
+        <div class="icon">📤</div>
+        <p>No goods out records found.</p>
+        <a href="{% url 'xapp:goods_out_create' %}" class="btn btn-primary">+ Add Record</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

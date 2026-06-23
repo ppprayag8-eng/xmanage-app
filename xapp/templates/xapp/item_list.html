@@ -1,0 +1,68 @@
+{% extends 'xapp/base.html' %}
+
+{% block title %}Items — InvenTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Item Master</h1>
+        <p class="page-subtitle">{{ items.count }} item{{ items.count|pluralize }} registered</p>
+    </div>
+    <a href="{% url 'xapp:item_create' %}" class="btn btn-primary">+ New Item</a>
+</div>
+
+{% if items %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Item Name</th>
+                <th>Description</th>
+                <th>Has Expiry</th>
+                <th>Has Entry No.</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td style="color: var(--muted);">{{ item.id }}</td>
+                <td style="font-weight: 500;">{{ item.item_name }}</td>
+                <td style="color: var(--muted);">{{ item.description }}</td>
+                <td>
+                    {% if item.has_expiry %}
+                        <span class="badge badge-yes">✓ Yes</span>
+                    {% else %}
+                        <span class="badge badge-no">No</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.has_entry_number %}
+                        <span class="badge badge-yes">✓ Yes</span>
+                    {% else %}
+                        <span class="badge badge-no">No</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="td-actions">
+                        <a href="{% url 'xapp:item_detail' item.pk %}" class="btn btn-sm btn-secondary">View</a>
+                        <a href="{% url 'xapp:item_update' item.pk %}" class="btn btn-sm btn-info">Edit</a>
+                        <button class="btn btn-sm btn-danger" onclick="confirmDelete('{% url 'xapp:item_delete' item.pk %}')">Delete</button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-wrap">
+    <div class="empty-state">
+        <div class="icon">📦</div>
+        <p>No items found. Start by adding your first item.</p>
+        <a href="{% url 'xapp:item_create' %}" class="btn btn-primary">+ New Item</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

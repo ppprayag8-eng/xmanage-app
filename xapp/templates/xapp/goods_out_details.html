@@ -1,0 +1,61 @@
+{% extends 'xapp/base.html' %}
+
+{% block title %}Goods Out #{{ goods_out.g_id }} — InvenTrack{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'xapp:goods_out_list' %}">Goods Out</a>
+    <span>›</span>
+    <span>Record #{{ goods_out.g_id }}</span>
+</div>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Goods Out Record</h1>
+        <p class="page-subtitle">Record ID: #{{ goods_out.g_id }}</p>
+    </div>
+    <div style="display:flex; gap:0.75rem;">
+        <a href="{% url 'xapp:goods_out_update' goods_out.pk %}" class="btn btn-info">Edit</a>
+        <button class="btn btn-danger" onclick="confirmDelete('{% url 'xapp:goods_out_delete' goods_out.pk %}')">Delete</button>
+    </div>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <div class="detail-row">
+        <span class="detail-label">Record ID</span>
+        <span class="detail-value">#{{ goods_out.g_id }}</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Item</span>
+        <span class="detail-value">
+            <a href="{% url 'xapp:item_detail' goods_out.item.pk %}" style="color: var(--accent2); text-decoration: none;">
+                {{ goods_out.item.item_name }}
+            </a>
+        </span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Quantity Out</span>
+        <span class="detail-value" style="color: var(--danger); font-weight: 500;">-{{ goods_out.quantity }}</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Stock After</span>
+        <span class="detail-value">
+            {% if goods_out.stockreport is not None %}
+                <span style="color: {% if goods_out.stockreport <= 0 %}var(--danger){% elif goods_out.stockreport <= 10 %}var(--warning){% else %}var(--success){% endif %}; font-weight: 500;">
+                    {{ goods_out.stockreport }} units
+                </span>
+            {% else %}
+                <span style="color: var(--muted);">—</span>
+            {% endif %}
+        </span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Date Removed</span>
+        <span class="detail-value">{{ goods_out.date_removed|date:"d M Y, H:i" }}</span>
+    </div>
+</div>
+
+<div style="margin-top: 1.5rem;">
+    <a href="{% url 'xapp:goods_out_list' %}" class="btn btn-secondary">← Back to Goods Out</a>
+</div>
+{% endblock %}

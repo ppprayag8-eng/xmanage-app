@@ -1,0 +1,63 @@
+{% extends 'xapp/base.html' %}
+
+{% block title %}{% if goods_out %}Edit Goods Out{% else %}New Goods Out{% endif %} — InvenTrack{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'xapp:goods_out_list' %}">Goods Out</a>
+    <span>›</span>
+    <span>{% if goods_out %}Edit Record #{{ goods_out.g_id }}{% else %}New Record{% endif %}</span>
+</div>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{% if goods_out %}Edit Goods Out{% else %}New Goods Out{% endif %}</h1>
+        <p class="page-subtitle">{% if goods_out %}Update this outgoing stock record{% else %}Record new outgoing stock{% endif %}</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="item">Item</label>
+            <select id="item" name="item" required>
+                <option value="">— Select an item —</option>
+                {% for item in items %}
+                    <option value="{{ item.pk }}"
+                        {% if goods_out.item_id == item.pk %}selected{% endif %}>
+                        {{ item.itemname }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity"
+                   value="{{ goods_out.quantity|default:'' }}"
+                   min="1" placeholder="e.g. 10" required>
+        </div>
+
+        {% if goods_out %}
+        <div class="form-group">
+            <label for="stockreport">Stock Report</label>
+            <input type="number" id="stockreport" name="stockreport"
+                   value="{{ goods_out.stockreport|default:'' }}"
+                   placeholder="Remaining stock after this removal">
+            <p style="font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem;">
+                ℹ︎ Auto-calculated on create. Only update manually if needed.
+            </p>
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if goods_out %}Save Changes{% else %}Add Record{% endif %}
+            </button>
+            <a href="{% if goods_out %}{% url 'xapp:goods_out_detail' goods_out.pk %}{% else %}{% url 'xapp:goods_out_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
